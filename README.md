@@ -1,3 +1,4 @@
+
 # 7TH SENSE full stack store (React + Node + MySQL)
 
 One project, two parts:
@@ -39,3 +40,7 @@ Then open http://localhost:4000. The API also serves the website.
 
 ## Razorpay
 Put your test keys in server/.env (RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET) and restart.
+
+# 7th-sense
+7TH SENSE – A Full-Stack Men's Fashion E-Commerce Platform built with React, Node.js, Express.js, Prisma ORM, and MySQL. Features include user authentication, OTP verification, product browsing, shopping cart, checkout, payment integration, order tracking, and an admin dashboard for managing products and orders.
+ 6de218a402ecd773fdf293dd2e6f18829feb0a98
