@@ -1,0 +1,166 @@
+generator client {
+  provider = "prisma-client-js"
+}
+  
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int        @id @default(autoincrement())
+  email     String     @unique
+  name      String
+  password  String
+  role      String     @default("CUSTOMER")
+  createdAt DateTime   @default(now())
+  orders    Order[]
+  wishlist  Wishlist[]
+  phone     String?
+  reviews   Review[]
+  cart      CartItem[]
+  @@index([phone])
+}
+
+model Product {
+  id          Int        @id @default(autoincrement())
+  slug        String     @unique
+  name        String
+  description String? @db.VarChar(1000)
+  categoryId  Int
+  gender      String     @default("Men")
+  price       Int
+  mrp         Int
+  tags        String     @default("")
+  image       String? @db.VarChar(500)
+  active      Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  category    Category   @relation(fields: [categoryId], references: [id])
+  variants    Variant[]
+  wishlist    Wishlist[]
+  reviews     Review[]
+}
+
+model Variant {
+  id        Int         @id @default(autoincrement())
+  productId Int
+  color     String      @default("Default")
+  size      String
+  stock     Int         @default(0)
+  product   Product     @relation(fields: [productId], references: [id])
+  items     OrderItem[]
+  cartItems CartItem[]
+  @@unique([productId, color, size])
+}
+
+model Wishlist {
+  userId    Int
+  productId Int
+  user      User    @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  product   Product @relation(fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  @@id([userId, productId])
+}
+
+model Coupon {
+  code     String  @id
+  percent  Int
+  minOrder Int     @default(0)
+  active   Boolean @default(true)
+}
+
+model Order {
+  id           Int         @id @default(autoincrement())
+  userId       Int
+  status       String      @default("PLACED")
+  payment      String
+  paid         Boolean     @default(false)
+  subtotal     Int
+  discount     Int
+  shipping     Int
+  total        Int
+  coupon       String?
+  address      String @db.Text
+  rzpOrderId   String?
+  rzpPaymentId String?
+  createdAt    DateTime    @default(now())
+  user         User        @relation(fields: [userId], references: [id])
+  items        OrderItem[]
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  variantId Int
+  qty       Int
+  price     Int
+  order     Order   @relation(fields: [orderId], references: [id])
+  variant   Variant @relation(fields: [variantId], references: [id])
+}
+
+model Category {
+  id       Int        @id @default(autoincrement())
+  name     String
+  slug     String     @unique
+  parentId Int?
+  parent   Category?  @relation("Tree", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  children Category[] @relation("Tree")
+  products Product[]
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  productId Int
+  userId    Int
+  rating    Int
+  city      String?
+  text      String @db.Text
+  approved  Boolean  @default(false)
+  featured  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user      User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model CartItem {
+  userId    Int
+  variantId Int
+  qty       Int
+  user      User    @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  variant   Variant @relation(fields: [variantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  @@id([userId, variantId])
+}
+
+model Store {
+  id      Int     @id @default(autoincrement())
+  name    String
+  city    String
+  address String @db.Text
+  phone   String?
+  mapUrl  String? @db.VarChar(500)
+  active  Boolean @default(true)
+}
+
+model Otp {
+  id        Int      @id @default(autoincrement())
+  phone     String
+  codeHash  String
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  @@index([phone])
+}
+
+model PasswordReset {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  tokenHash String
+  expiresAt DateTime
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  phone     String?
+  message   String @db.Text
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,18 @@
+{
+  "name": "7th-sense",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "setup": "npm install && npm --prefix server install && npm --prefix client install && node scripts/env.js",
+    "db:reset": "npm --prefix server run db:reset",
+    "db:setup": "npm --prefix server run db:push && npm --prefix server run seed",
+    "dev": "concurrently -k -n API,WEB -c red,white \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "predev": "npm --prefix server run db:generate",
+    "db:generate": "npm --prefix server run db:generate"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  }
+}
